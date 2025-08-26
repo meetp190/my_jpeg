@@ -1,0 +1,20 @@
+module tb;
+    reg [7:0] in[0:63];
+    wire [7:0] out[0:63];
+    integer i,j;
+
+    idct2d dut(in,out);
+
+    initial begin
+        for(i=0;i<64;i=i+1) in[i]=0;
+        in[0]=128; // DC-only
+        #1;
+        $display("DC-only output:");
+        for(i=0;i<8;i=i+1) begin
+            for(j=0;j<8;j=j+1)
+                $write("%4d ", out[i*8+j]);
+            $write("\n");
+        end
+        $finish;
+    end
+endmodule

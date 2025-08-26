@@ -1,0 +1,47 @@
+`timescale 1ns/1ps
+module idct2d(
+    input  [7:0] in[0:63],
+    output reg [7:0] out[0:63]
+);
+    integer r,c,i;
+    reg signed [15:0] tmp[0:63];
+    reg signed [15:0] res[0:63];
+    reg signed [15:0] a,b,c1,d,e,f,g,h;
+
+    always @(*) begin
+        // Row-wise
+        for (r=0;r<8;r=r+1) begin
+            a=in[r*8+0]; b=in[r*8+1]; c1=in[r*8+2]; d=in[r*8+3];
+            e=in[r*8+4]; f=in[r*8+5]; g=in[r*8+6]; h=in[r*8+7];
+            tmp[r*8+0]=a+b+c1+d+e+f+g+h;
+            tmp[r*8+1]=a+b-c1-d+e+f-g-h;
+            tmp[r*8+2]=a-b+c1-d+e-f+g-h;
+            tmp[r*8+3]=a-b-c1+d+e-f-g+h;
+            tmp[r*8+4]=a+b+c1+d-e-f-g-h;
+            tmp[r*8+5]=a+b-c1-d-e-f+g+h;
+            tmp[r*8+6]=a-b+c1-d-e+f-g+h;
+            tmp[r*8+7]=a-b-c1+d-e+f+g-h;
+        end
+
+        // Column-wise
+        for (c=0;c<8;c=c+1) begin
+            a=tmp[c+0]; b=tmp[c+8]; c1=tmp[c+16]; d=tmp[c+24];
+            e=tmp[c+32]; f=tmp[c+40]; g=tmp[c+48]; h=tmp[c+56];
+            res[c+0]=a+b+c1+d+e+f+g+h;
+            res[c+8]=a+b-c1-d+e+f-g-h;
+            res[c+16]=a-b+c1-d+e-f+g-h;
+            res[c+24]=a-b-c1+d+e-f-g+h;
+            res[c+32]=a+b+c1+d-e-f-g-h;
+            res[c+40]=a+b-c1-d-e-f+g+h;
+            res[c+48]=a-b+c1-d-e+f-g+h;
+            res[c+56]=a-b-c1+d-e+f+g-h;
+        end
+
+        // scale & clamp to 8-bit
+        for(i=0;i<64;i=i+1) begin
+            if(res[i]>>>4 <0) out[i]=0;
+            else if(res[i]>>>4>255) out[i]=255;
+            else out[i]=res[i]>>>4;
+        end
+    end
+endmodule
